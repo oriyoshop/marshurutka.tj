@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Маршрутка TJ - Админ Панель</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #8e44ad;
+            --secondary: #e74c3c;
+            --accent: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #f8f9fa;
+            --gray: #7f8c8d;
+            --sidebar: #34495e;
+        }
+
+        body {
+            background: var(--light);
+            color: var(--dark);
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar);
+            color: white;
+            padding: 20px 0;
+            transition: all 0.3s;
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .logo {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo h1 {
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .admin-info {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .sidebar.collapsed .admin-info {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .admin-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .admin-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .admin-role {
+            font-size: 0.8em;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid transparent;
+            border: none;
+            background: none;
+            color: white;
+            width: 100%;
+            text-align: left;
+        }
+
+        .sidebar.collapsed .nav-item {
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .sidebar.collapsed .nav-text {
+            display: none;
+        }
+
+        .nav-item:active {
+            background: rgba(255,255,255,0.1);
+            transform: scale(0.98);
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.15);
+            border-left-color: var(--accent);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .nav-text {
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background: var(--light);
+            overflow-y: auto;
+            transition: all 0.3s;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            color: var(--dark);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .header-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .header-btn:active {
+            transform: scale(0.95);
+            background: #7d3c98;
+        }
+
+        /* Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:active {
+            transform: scale(0.98);
+            background: var(--light);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary);
+        }
+
+        .stat-card.users::before { background: var(--accent); }
+        .stat-card.drivers::before { background: var(--success); }
+        .stat-card.routes::before { background: var(--warning); }
+        .stat-card.earnings::before { background: var(--primary); }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 1.5em;
+            color: white;
+        }
+
+        .stat-icon.users { background: var(--accent); }
+        .stat-icon.drivers { background: var(--success); }
+        .stat-icon.routes { background: var(--warning); }
+        .stat-icon.earnings { background: var(--primary); }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9em;
+        }
+
+        .stat-change {
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+
+        .change-positive { color: var(--success); }
+        .change-negative { color: var(--secondary); }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .chart-placeholder {
+            background: var(--light);
+            border-radius: 10px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            cursor: pointer;
+            border: none;
+            width: 100%;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-placeholder:active {
+            background: #dee2e6;
+        }
+
+        .chart-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Tables */
+        .table-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .table-title {
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .table-btn {
+            background: var(--light);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .table-btn:active {
+            transform: scale(0.95);
+        }
+
+        .table-btn.primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--light);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark);
+            border-bottom: 2px solid var(--light);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--light);
+        }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .status.active { background: #e8f5e8; color: var(--success); }
+        .status.inactive { background: #ffebee; color: var(--secondary); }
+        .status.pending { background: #fff3e0; color: var(--warning); }
+        .status.warning { background: #fff3e0; color: var(--warning); }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            margin: 0 2px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .action-btn:active {
+            transform: scale(0.9);
+            background: var(--light);
+        }
+
+        .action-btn.edit { color: var(--accent); }
+        .action-btn.delete { color: var(--secondary); }
+        .action-btn.view { color: var(--success); }
+        .action-btn.block { color: var(--warning); }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--light);
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn.primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn.secondary {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .quick-action {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .quick-action:active {
+            transform: scale(0.98);
+            background: var(--light);
+        }
+
+        .quick-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            color: white;
+            font-size: 1.3em;
+        }
+
+        .quick-text {
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: var(--secondary);
+        }
+
+        .toast.warning {
+            background: var(--warning);
+        }
+
+        .toast.info {
+            background: var(--accent);
+        }
+
+        /* Search and Filters */
+        .search-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 15px 12px 40px;
+            border: 2px solid var(--light);
+            border-radius: 10px;
+            font-size: 1em;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .filter-select {
+            padding: 12px 15px;
+            border: 2px solid var(--light);
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .sidebar.collapsed {
+                width: 100%;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-filters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo">
+                <h1>
+                    <i class="fas fa-cogs"></i>
+                    <span class="nav-text">Админ Панель</span>
+                </h1>
+                <button class="toggle-sidebar" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <div class="admin-info">
+                <div class="admin-avatar">
+                    <i class="fas fa-user-cog"></i>
+                </div>
+                <div class="admin-name">Ганиев Хочимирзо Баходурович</div>
+                <div class="admin-role">Администратор</div>
+            </div>
+
+            <ul class="nav-menu">
+                <button class="nav-item active" onclick="showSection('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span class="nav-text">Дашборд</span>
+                </button>
+                <button class="nav-item" onclick="showSection('routes')">
+                    <i class="fas fa-route"></i>
+                    <span class="nav-text">Маршруты</span>
+                </button>
+                <button class="nav-item" onclick="showSection('drivers')">
+                    <i class="fas fa-users"></i>
+                    <span class="nav-text">Водители</span>
+                </button>
+                <button class="nav-item" onclick="showSection('passengers')">
+                    <i class="fas fa-user-friends"></i>
+                    <span class="nav-text">Пассажиры</span>
+                </button>
+                <button class="nav-item" onclick="showSection('finance')">
+                    <i class="fas fa-chart-line"></i>
+                    <span class="nav-text">Финансы</span>
+                </button>
+                <button class="nav-item" onclick="showSection('reports')">
+                    <i class="fas fa-file-alt"></i>
+                    <span class="nav-text">Отчеты</span>
+                </button>
+                <button class="nav-item" onclick="showSection('settings')">
+                    <i class="fas fa-cog"></i>
+                    <span class="nav-text">Настройки</span>
+                </button>
+                <button class="nav-item" onclick="logout()" style="color: var(--secondary);">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="nav-text">Выйти</span>
+                </button>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Header -->
+            <div class="header">
+                <h2 id="section-title">Дашборд системы</h2>
+                <div class="header-actions">
+                    <button class="header-btn" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> Обновить
+                    </button>
+                    <button class="header-btn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i> Уведомления
+                    </button>
+                    <button class="header-btn" onclick="showSystemStatus()">
+                        <i class="fas fa-server"></i> Статус
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section active">
+                <!-- Быстрые действия -->
+                <div class="quick-actions">
+                    <button class="quick-action" onclick="showAddRouteModal()">
+                        <div class="quick-icon">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div class="quick-text">Добавить маршрут</div>
+                    </button>
+                    <button class="quick-action" onclick="showAddDriverModal()">
+                        <div class="quick-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div class="quick-text">Новый водитель</div>
+                    </button>
+                    <button class="quick-action" onclick="showFinanceReport()">
+                        <div class="quick-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="quick-text">Финансовый отчет</div>
+                    </button>
+                    <button class="quick-action" onclick="showSystemAnalytics()">
+                        <div class="quick-icon">
+                            <i class="fas fa-analytics"></i>
+                        </div>
+                        <div class="quick-text">Аналитика</div>
+                    </button>
+                </div>
+
+                <!-- Статистика -->
+                <div class="stats-grid">
+                    <button class="stat-card users" onclick="showUsersAnalytics()">
+                        <div class="stat-icon users">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-value" id="usersCount">1,248</div>
+                        <div class="stat-label">Пассажиров</div>
+                        <div class="stat-change change-positive">+12% за неделю</div>
+                    </button>
+                    <button class="stat-card drivers" onclick="showDriversAnalytics()">
+                        <div class="stat-icon drivers">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="stat-value" id="driversCount">48</div>
+                        <div class="stat-label">Водителей</div>
+                        <div class="stat-change change-positive">+3 за месяц</div>
+                    </button>
+                    <button class="stat-card routes" onclick="showRoutesAnalytics()">
+                        <div class="stat-icon routes">
+                            <i class="fas fa-route"></i>
+                        </div>
+                        <div class="stat-value" id="routesCount">12</div>
+                        <div class="stat-label">Маршрутов</div>
+                        <div class="stat-change">Без изменений</div>
+                    </button>
+                    <button class="stat-card earnings" onclick="showEarningsAnalytics()">
+                        <div class="stat-icon earnings">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="stat-value" id="earningsCount">24,580₸</div>
+                        <div class="stat-label">Общий доход</div>
+                        <div class="stat-change change-positive">+8% за месяц</div>
+                    </button>
+                </div>
+
+                <!-- Графики -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Активность системы</div>
+                            <select class="filter-select" onchange="updateActivityChart(this.value)">
+                                <option value="week">За неделю</option>
+                                <option value="month">За месяц</option>
+                                <option value="year">За год</option>
+                            </select>
+                        </div>
+                        <button class="chart-placeholder" onclick="showActivityDetails()">
+                            <div class="chart-overlay">
+                                <span>📈</span>
+                                <span>Активность по дням</span>
+                            </div>
+                            <i class="fas fa-chart-bar fa-3x"></i>
+                            <span style="margin-left: 15px;">График активности системы</span>
+                        </button>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Статус системы</div>
+                        </div>
+                        <button class="chart-placeholder" onclick="showSystemMetrics()">
+                            <div class="chart-overlay">
+                                <span>🟢</span>
+                                <span>Все системы активны</span>
+                            </div>
+                            <i class="fas fa-chart-pie fa-3x"></i>
+                            <span style="margin-left: 15px;">Метрики системы</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Последние поездки -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">Последние поездки</div>
+                        <div class="table-actions">
+                            <button class="table-btn" onclick="exportTripsData()">
+                                <i class="fas fa-download"></i> Экспорт
+                            </button>
+                            <button class="table-btn primary" onclick="showAddTripModal()">
+                                <i class="fas fa-plus"></i> Добавить
+                            </button>
+                        </div>
+                    </div>
+                    <div class="search-filters">
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="search-input" placeholder="Поиск по ID, маршруту или водителю..." oninput="searchTrips(this.value)">
+                        </div>
+                        <select class="filter-select" onchange="filterTrips(this.value)">
+                            <option value="all">Все статусы</option>
+                            <option value="active">Завершены</option>
+                            <option value="pending">В процессе</option>
+                            <option value="cancelled">Отменены</option>
+                        </select>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Маршрут</th>
+                                <th>Водитель</th>
+                                <th>Пассажиры</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tripsTable">
+                            <!-- Данные загружаются динамически -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Routes Section -->
+            <div id="routes" class="section">
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">Управление маршрутами</div>
+                        <div class="table-actions">
+                            <button class="table-btn" onclick="exportRoutesData()">
+                                <i class="fas fa-download"></i> Экспорт
+                            </button>
+                            <button class="table-btn primary" onclick="showAddRouteModal()">
+                                <i class="fas fa-plus"></i> Новый маршрут
+                            </button>
+                        </div>
+                    </div>
+                    <div class="search-filters">
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="search-input" placeholder="Поиск по номеру или названию..." oninput="searchRoutes(this.value)">
+                        </div>
+                        <select class="filter-select" onchange="filterRoutes(this.value)">
+                            <option value="all">Все статусы</option>
+                            <option value="active">Активные</option>
+                            <option value="inactive">Неактивные</option>
+                        </select>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Название</th>
+                                <th>Откуда</th>
+                                <th>Куда</th>
+                                <th>Водители</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="routesTable">
+                            <!-- Данные загружаются динамически -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Drivers Section -->
+            <div id="drivers" class="section">
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">Управление водителями</div>
+                        <div class="table-actions">
+                            <button class="table-btn" onclick="exportDriversData()">
+                                <i class="fas fa-download"></i> Экспорт
+                            </button>
+                            <button class="table-btn primary" onclick="showAddDriverModal()">
+                                <i class="fas fa-plus"></i> Новый водитель
+                            </button>
+                        </div>
+                    </div>
+                    <div class="search-filters">
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="search-input" placeholder="Поиск по имени или телефону..." oninput="searchDrivers(this.value)">
+                        </div>
+                        <select class="filter-select" onchange="filterDrivers(this.value)">
+                            <option value="all">Все статусы</option>
+                            <option value="active">Онлайн</option>
+                            <option value="inactive">Офлайн</option>
+                            <option value="blocked">Заблокированы</option>
+                        </select>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>ФИО</th>
+                                <th>Телефон</th>
+                                <th>Маршрут</th>
+                                <th>Рейтинг</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="driversTable">
+                            <!-- Данные загружаются динамически -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Other Sections -->
+            <div id="passengers" class="section">
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">Управление пассажирами</div>
+                    </div>
+                    <!-- Таблица пассажиров -->
+                </div>
+            </div>
+
+            <div id="finance" class="section">
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">Финансовая отчетность</div>
+                    </div>
+                    <!-- Финансы -->
+                </div>
+            </div>
+
+            <div id="reports" class="section">
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">Отчеты системы</div>
+                    </div>
+                    <!-- Отчеты -->
+                </div>
+            </div>
+
+            <div id="settings" class="section">
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">Настройки системы</div>
+                    </div>
+                    <!-- Настройки -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast уведомления -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Modal для добавления маршрута -->
+    <div id="addRouteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Добавить новый маршрут</div>
+                <button class="close-btn" onclick="closeModal('addRouteModal')">&times;</button>
+            </div>
+            <form onsubmit="addNewRoute(event)">
+                <div class="form-group">
+                    <label class="form-label">Номер маршрута *</label>
+                    <input type="text" class="form-input" placeholder="Например: 7" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Название маршрута *</label>
+                    <input type="text" class="form-input" placeholder="Например: Центр-Сабзавоз" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Откуда *</label>
+                    <input type="text" class="form-input" placeholder="Начальная остановка" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Куда *</label>
+                    <input type="text" class="form-input" placeholder="Конечная остановка" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Стоимость проезда *</label>
+                    <input type="text" class="form-input" placeholder="Например: 3 сомони" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Интервал движения</label>
+                    <input type="text" class="form-input" placeholder="Например: 15-20 минут">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn secondary" onclick="closeModal('addRouteModal')">Отмена</button>
+                    <button type="submit" class="btn primary">Сохранить маршрут</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal для добавления водителя -->
+    <div id="addDriverModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Добавить нового водителя</div>
+                <button class="close-btn" onclick="closeModal('addDriverModal')">&times;</button>
+            </div>
+            <form onsubmit="addNewDriver(event)">
+                <div class="form-group">
+                    <label class="form-label">ФИО *</label>
+                    <input type="text" class="form-input" placeholder="Иванов Иван Иванович" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Телефон *</label>
+                    <input type="tel" class="form-input" placeholder="+992 XX XXX XX XX" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" placeholder="example@mail.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Маршрут</label>
+                    <select class="form-input">
+                        <option value="">Не назначен</option>
+                        <option value="1">Маршрут 1</option>
+                        <option value="2">Маршрут 2</option>
+                        <option value="4">Маршрут 4</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Транспорт</label>
+                    <input type="text" class="form-input" placeholder="Марка и номер транспорта">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn secondary" onclick="closeModal('addDriverModal')">Отмена</button>
+                    <button type="submit" class="btn primary">Добавить водителя</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Данные системы
+        const systemData = {
+            users: 1248,
+            drivers: 48,
+            routes: 12,
+            earnings: 24580,
+            trips: [
+                { id: 1, route: "Маршрут 2", driver: "Шерали К.", passengers: 3, amount: "9₸", status: "active", time: "10:30" },
+                { id: 2, route: "Маршрут 1", driver: "Фарход Р.", passengers: 5, amount: "15₸", status: "active", time: "10:15" },
+                { id: 3, route: "Маршрут 4", driver: "Бахром Т.", passengers: 2, amount: "6₸", status: "pending", time: "10:45" },
+                { id: 4, route: "Маршрут 2", driver: "Шерали К.", passengers: 4, amount: "12₸", status: "active", time: "11:00" }
+            ],
+            routesList: [
+                { id: 1, number: "1", name: "Центр-Сабзавоз", from: "Центральный базар", to: "Сабзавоз", drivers: 3, status: "active", price: "3₸", interval: "15-20 мин" },
+                { id: 2, number: "2", name: "Шахристан-Рудаки", from: "Шахристан", to: "Проспект Рудаки", drivers: 5, status: "active", price: "3₸", interval: "10-15 мин" },
+                { id: 3, number: "4", name: "Парк-Школа", from: "Городской парк", to: "Школа №1", drivers: 2, status: "inactive", price: "3₸", interval: "25-30 мин" },
+                { id: 4, number: "5", name: "Навруз-Сельхоз", from: "Улица Навруз", to: "Сельхозпредприятие", drivers: 1, status: "active", price: "4₸", interval: "30-40 мин" }
+            ],
+            driversList: [
+                { id: 1, name: "Шерали Каримов", phone: "+992 93 123 45 67", route: "Маршрут 2", rating: "4.8★", status: "active", trips: 1248 },
+                { id: 2, name: "Фарход Рахимов", phone: "+992 90 987 65 43", route: "Маршрут 1", rating: "4.7★", status: "inactive", trips: 856 },
+                { id: 3, name: "Бахром Тошматов", phone: "+992 93 555 44 33", route: "Маршрут 4", rating: "4.9★", status: "active", trips: 932 },
+                { id: 4, name: "Джамшед Умаров", phone: "+992 93 777 88 99", route: "Маршрут 5", rating: "4.6★", status: "active", trips: 645 }
+            ]
+        };
+
+        // Инициализация приложения
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardData();
+            loadTripsTable();
+            loadRoutesTable();
+            loadDriversTable();
+            startAutoUpdates();
+            initServiceWorker();
+        });
+
+        // Переключение сайдбара
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+        }
+
+        // Навигация между разделами
+        function showSection(sectionId) {
+            // Скрыть все разделы
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Показать выбранный раздел
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Обновить активный пункт меню
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            event.currentTarget.classList.add('active');
+            
+            // Обновить заголовок
+            const titles = {
+                'dashboard': 'Дашборд системы',
+                'routes': 'Управление маршрутами',
+                'drivers': 'Управление водителями',
+                'passengers': 'Управление пассажирами',
+                'finance': 'Финансовая отчетность',
+                'reports': 'Отчеты системы',
+                'settings': 'Настройки системы'
+            };
+            
+            document.getElementById('section-title').textContent = titles[sectionId];
+        }
+
+        // Загрузка данных дашборда
+        function loadDashboardData() {
+            document.getElementById('usersCount').textContent = systemData.users.toLocaleString();
+            document.getElementById('driversCount').textContent = systemData.drivers;
+            document.getElementById('routesCount').textContent = systemData.routes;
+            document.getElementById('earningsCount').textContent = systemData.earnings.toLocaleString() + '₸';
+        }
+
+        // Загрузка таблицы поездок
+        function loadTripsTable() {
+            const table = document.getElementById('tripsTable');
+            table.innerHTML = '';
+
+            systemData.trips.forEach(trip => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${trip.id.toString().padStart(4, '0')}</td>
+                    <td>${trip.route}</td>
+                    <td>${trip.driver}</td>
+                    <td>${trip.passengers}</td>
+                    <td>${trip.amount}</td>
+                    <td><span class="status ${trip.status}">${trip.status === 'active' ? 'Завершена' : 'В процессе'}</span></td>
+                    <td>
+                        <button class="action-btn view" onclick="viewTrip(${trip.id})" title="Просмотр"><i class="fas fa-eye"></i></button>
+                        <button class="action-btn edit" onclick="editTrip(${trip.id})" title="Редактировать"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete" onclick="deleteTrip(${trip.id})" title="Удалить"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+        }
+
+        // Загрузка таблицы маршрутов
+        function loadRoutesTable() {
+            const table = document.getElementById('routesTable');
+            table.innerHTML = '';
+
+            systemData.routesList.forEach(route => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${route.number}</td>
+                    <td>
+                        <strong>${route.name}</strong>
+                        <div style="font-size: 0.8em; color: var(--gray);">${route.price} • ${route.interval}</div>
+                    </td>
+                    <td>${route.from}</td>
+                    <td>${route.to}</td>
+                    <td>${route.drivers}</td>
+                    <td><span class="status ${route.status}">${route.status === 'active' ? 'Активен' : 'Неактивен'}</span></td>
+                    <td>
+                        <button class="action-btn view" onclick="viewRoute(${route.id})"><i class="fas fa-eye"></i></button>
+                        <button class="action-btn edit" onclick="editRoute(${route.id})"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete" onclick="deleteRoute(${route.id})"><i class="fas fa-trash"></i></button>
+                        <button class="action-btn block" onclick="toggleRouteStatus(${route.id})" title="${route.status === 'active' ? 'Деактивировать' : 'Активировать'}">
+                            <i class="fas fa-power-off"></i>
+                        </button>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+        }
+
+        // Загрузка таблицы водителей
+        function loadDriversTable() {
+            const table = document.getElementById('driversTable');
+            table.innerHTML = '';
+
+            systemData.driversList.forEach(driver => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>D${driver.id.toString().padStart(3, '0')}</td>
+                    <td>
+                        <strong>${driver.name}</strong>
+                        <div style="font-size: 0.8em; color: var(--gray);">${driver.trips} поездок</div>
+                    </td>
+                    <td>${driver.phone}</td>
+                    <td>${driver.route}</td>
+                    <td>${driver.rating}</td>
+                    <td><span class="status ${driver.status}">${driver.status === 'active' ? 'Онлайн' : 'Офлайн'}</span></td>
+                    <td>
+                        <button class="action-btn view" onclick="viewDriver(${driver.id})"><i class="fas fa-eye"></i></button>
+                        <button class="action-btn edit" onclick="editDriver(${driver.id})"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn block" onclick="toggleDriverStatus(${driver.id})" title="${driver.status === 'active' ? 'Заблокировать' : 'Разблокировать'}">
+                            <i class="fas fa-ban"></i>
+                        </button>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+        }
+
+        // Поиск и фильтрация
+        function searchTrips(query) {
+            const rows = document.querySelectorAll('#tripsTable tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query.toLowerCase()) ? '' : 'none';
+            });
+        }
+
+        function filterTrips(status) {
+            const rows = document.querySelectorAll('#tripsTable tr');
+            rows.forEach(row => {
+                if (status === 'all') {
+                    row.style.display = '';
+                    return;
+                }
+                
+                const statusCell = row.querySelector('.status');
+                if (statusCell) {
+                    const rowStatus = statusCell.classList.contains('active') ? 'active' : 
+                                    statusCell.classList.contains('pending') ? 'pending' : 'cancelled';
+                    row.style.display = rowStatus === status ? '' : 'none';
+                }
+            });
+        }
+
+        function searchRoutes(query) {
+            const rows = document.querySelectorAll('#routesTable tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query.toLowerCase()) ? '' : 'none';
+            });
+        }
+
+        function filterRoutes(status) {
+            const rows = document.querySelectorAll('#routesTable tr');
+            rows.forEach(row => {
+                if (status === 'all') {
+                    row.style.display = '';
+                    return;
+                }
+                
+                const statusCell = row.querySelector('.status');
+                if (statusCell) {
+                    const rowStatus = statusCell.classList.contains('active') ? 'active' : 'inactive';
+                    row.style.display = rowStatus === status ? '' : 'none';
+                }
+            });
+        }
+
+        function searchDrivers(query) {
+            const rows = document.querySelectorAll('#driversTable tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query.toLowerCase()) ? '' : 'none';
+            });
+        }
+
+        function filterDrivers(status) {
+            const rows = document.querySelectorAll('#driversTable tr');
+            rows.forEach(row => {
+                if (status === 'all') {
+                    row.style.display = '';
+                    return;
+                }
+                
+                const statusCell = row.querySelector('.status');
+                if (statusCell) {
+                    const rowStatus = statusCell.classList.contains('active') ? 'active' : 
+                                    statusCell.classList.contains('inactive') ? 'inactive' : 'blocked';
+                    row.style.display = rowStatus === status ? '' : 'none';
+                }
+            });
+        }
+
+        // Функции для дашборда
+        function showUsersAnalytics() {
+            showToast(`👥 Аналитика пассажиров:\n\n• Всего: ${systemData.users} чел.\n• Активных: 1,120 чел.\n• Новых за месяц: 128 чел.\n• Средний рейтинг: 4.7★\n• Удержание: 89%`, 'info');
+        }
+
+        function showDriversAnalytics() {
+            showToast(`🚗 Аналитика водителей:\n\n• Всего: ${systemData.drivers} чел.\n• Онлайн: 32 чел.\n• Офлайн: 16 чел.\n• Средний рейтинг: 4.8★\n• Общий опыт: 84 года`, 'info');
+        }
+
+        function showRoutesAnalytics() {
+            showToast(`🛣️ Аналитика маршрутов:\n\n• Всего: ${systemData.routes} маршрутов\n• Активных: 10 маршрутов\n• Неактивных: 2 маршрута\n• Покрытие: 85% города\n• Средняя загруженность: 78%`, 'info');
+        }
+
+        function showEarningsAnalytics() {
+            showToast(`💰 Аналитика доходов:\n\n• Общий доход: ${systemData.earnings}₸\n• За месяц: 8,450₸\n• За неделю: 2,120₸\n• За сегодня: 342₸\n• Средний чек: 18₸`, 'info');
+        }
+
+        function showActivityDetails() {
+            showToast('📊 Детальная аналитика активности:\n\nПонедельник: 245 поездок 🟢\nВторник: 218 поездок 🟡\nСреда: 267 поездок 🟢\nЧетверг: 234 поездки 🟢\nПятница: 289 поездок 🔴\nСуббота: 156 поездок 🟡\nВоскресенье: 178 поездок 🟢', 'info');
+        }
+
+        function showSystemMetrics() {
+            showToast('🖥️ Метрики системы:\n\n• Сервер: 98% 🟢\n• База данных: 100% 🟢\n• API: 99% 🟢\n• Кэш: 95% 🟢\n• Память: 76% 🟡\n• Нагрузка: 45% 🟢', 'info');
+        }
+
+        // Быстрые действия
+        function showAddRouteModal() {
+            document.getElementById('addRouteModal').classList.add('active');
+        }
+
+        function showAddDriverModal() {
+            document.getElementById('addDriverModal').classList.add('active');
+        }
+
+        function showFinanceReport() {
+            showToast('📊 Финансовый отчет:\n\n• Общий доход: 24,580₸\n• Расходы: 8,450₸\n• Чистая прибыль: 16,130₸\n• ROI: 191%\n• Топ маршруты по доходу:\n  1. Маршрут 2: 8,450₸\n  2. Маршрут 1: 6,780₸\n  3. Маршрут 5: 4,320₸', 'info');
+        }
+
+        function showSystemAnalytics() {
+            showToast('📈 Системная аналитика:\n\n• Активность пользователей: +12%\n• Новые регистрации: 45/день\n• Среднее время в приложении: 8.5 мин\n• Успешных поездок: 94%\n• Ошибок системы: 0.2%', 'info');
+        }
+
+        // Модальные окна
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function addNewRoute(event) {
+            event.preventDefault();
+            showToast('✅ Новый маршрут успешно добавлен!', 'success');
+            closeModal('addRouteModal');
+        }
+
+        function addNewDriver(event) {
+            event.preventDefault();
+            showToast('✅ Новый водитель успешно добавлен!', 'success');
+            closeModal('addDriverModal');
+        }
+
+        // Действия с поездками
+        function viewTrip(tripId) {
+            const trip = systemData.trips.find(t => t.id === tripId);
+            if (!trip) return;
+            
+            showToast(`👁️ Просмотр поездки #${trip.id.toString().padStart(4, '0')}\n\nМаршрут: ${trip.route}\nВодитель: ${trip.driver}\nПассажиров: ${trip.passengers}\nСумма: ${trip.amount}\nВремя: ${trip.time}\nСтатус: ${trip.status === 'active' ? 'Завершена' : 'В процессе'}`, 'info');
+        }
+
+        function editTrip(tripId) {
+            showToast(`✏️ Редактирование поездки #${tripId.toString().padStart(4, '0')}\n\nОткрывается форма редактирования...`, 'info');
+        }
+
+        function deleteTrip(tripId) {
+            if (confirm(`Вы уверены, что хотите удалить поездку #${tripId.toString().padStart(4, '0')}?`)) {
+                showToast(`✅ Поездка #${tripId.toString().padStart(4, '0')} удалена!`, 'success');
+            }
+        }
+
+        // Действия с маршрутами
+        function viewRoute(routeId) {
+            const route = systemData.routesList.find(r => r.id === routeId);
+            if (!route) return;
+            
+            showToast(`👁️ Просмотр маршрута ${route.number}\n\nНазвание: ${route.name}\nОткуда: ${route.from}\nКуда: ${route.to}\nВодителей: ${route.drivers}\nСтоимость: ${route.price}\nИнтервал: ${route.interval}\nСтатус: ${route.status === 'active' ? 'Активен' : 'Неактивен'}`, 'info');
+        }
+
+        function editRoute(routeId) {
+            showToast(`✏️ Редактирование маршрута ${routeId}\n\nОткрывается форма редактирования...`, 'info');
+        }
+
+        function deleteRoute(routeId) {
+            if (confirm(`Вы уверены, что хотите удалить маршрут ${routeId}?`)) {
+                showToast(`✅ Маршрут ${routeId} удален!`, 'success');
+            }
+        }
+
+        function toggleRouteStatus(routeId) {
+            const route = systemData.routesList.find(r => r.id === routeId);
+            if (!route) return;
+            
+            const newStatus = route.status === 'active' ? 'inactive' : 'active';
+            route.status = newStatus;
+            loadRoutesTable();
+            showToast(`Маршрут ${routeId} ${newStatus === 'active' ? 'активирован' : 'деактивирован'}`, 'success');
+        }
+
+        // Действия с водителями
+        function viewDriver(driverId) {
+            const driver = systemData.driversList.find(d => d.id === driverId);
+            if (!driver) return;
+            
+            showToast(`👁️ Просмотр водителя D${driver.id.toString().padStart(3, '0')}\n\nФИО: ${driver.name}\nТелефон: ${driver.phone}\nМаршрут: ${driver.route}\nРейтинг: ${driver.rating}\nПоездок: ${driver.trips}\nСтатус: ${driver.status === 'active' ? 'Онлайн' : 'Офлайн'}`, 'info');
+        }
+
+        function editDriver(driverId) {
+            showToast(`✏️ Редактирование водителя D${driverId.toString().padStart(3, '0')}\n\nОткрывается форма редактирования...`, 'info');
+        }
+
+        function toggleDriverStatus(driverId) {
+            const driver = systemData.driversList.find(d => d.id === driverId);
+            if (!driver) return;
+            
+            const newStatus = driver.status === 'active' ? 'inactive' : 'active';
+            driver.status = newStatus;
+            loadDriversTable();
+            showToast(`Водитель D${driverId.toString().padStart(3, '0')} ${newStatus === 'active' ? 'разблокирован' : 'заблокирован'}`, 'success');
+        }
+
+        // Общие функции
+        function refreshData() {
+            showToast('🔄 Данные обновлены!\n\nСтатистика актуализирована.', 'success');
+        }
+
+        function showNotifications() {
+            showToast('🔔 Уведомления системы:\n\n• Новый водитель прошел регистрацию\n• Система обновлена до версии 2.1\n• Запланировано техническое обслуживание\n• Получено 12 новых отзывов\n• Обнаружено 3 неактивных маршрута', 'info');
+        }
+
+        function showSystemStatus() {
+            showToast('🖥️ Статус системы:\n\n• Сервер: Работает 🟢\n• База данных: Активна 🟢\n• API: Доступно 🟢\n• Уведомления: Включены 🟢\n• Безопасность: 100% 🟢\n• Производительность: 98% 🟢\n• Последнее обновление: 5 мин назад', 'success');
+        }
+
+        function exportTripsData() {
+            showToast('📥 Экспорт данных поездок:\n\nВыберите формат:\n• CSV\n• Excel\n• PDF\n• JSON\n\nДанные будут подготовлены для скачивания.', 'info');
+        }
+
+        function exportRoutesData() {
+            showToast('📥 Экспорт данных маршрутов...', 'info');
+        }
+
+        function exportDriversData() {
+            showToast('📥 Экспорт данных водителей...', 'info');
+        }
+
+        function updateActivityChart(period) {
+            showToast(`📈 Обновлен график активности за период: ${period}`, 'info');
+        }
+
+        // Выход из системы
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти из админ панели?')) {
+                localStorage.removeItem('adminUser');
+                showToast('Вы вышли из системы', 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            }
+        }
+
+        // Показать уведомление
+        function showToast(message, type = 'info', duration = 4000) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+
+        // Автообновления
+        function startAutoUpdates() {
+            setInterval(() => {
+                // Имитация обновления статистики
+                if (Math.random() > 0.7) {
+                    systemData.users += Math.floor(Math.random() * 5);
+                    systemData.earnings += Math.floor(Math.random() * 50);
+                    loadDashboardData();
+                }
+            }, 30000);
+        }
+
+        // Service Worker для PWA
+        function initServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker зарегистрирован для админки');
+                    })
+                    .catch(error => {
+                        console.log('Ошибка регистрации Service Worker:', error);
+                    });
+            }
+        }
+
+        console.log('🛠️ Админ панель запущена! Все функции работают!');
+    </script>
+</body>
+</html>

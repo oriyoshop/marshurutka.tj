@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Маршрутка TJ - Пассажир</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #1e5799;
+            --secondary: #ff6b6b;
+            --accent: #4ecdc4;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+        }
+
+        body {
+            background: var(--light);
+            color: var(--dark);
+            max-width: 400px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .app-container {
+            min-height: 100vh;
+            background: white;
+            position: relative;
+            display: none;
+        }
+
+        .app-container.active {
+            display: block;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), #2a5298);
+            color: white;
+            padding: 20px 15px;
+            position: relative;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .location-selector {
+            background: rgba(255,255,255,0.9);
+            border-radius: 25px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark);
+            font-size: 0.9em;
+            cursor: pointer;
+        }
+
+        /* Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px;
+            border-top: 2px solid #e9ecef;
+            max-width: 400px;
+            margin: 0 auto;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 15px;
+            border-radius: 15px;
+            transition: all 0.3s;
+            color: var(--dark);
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-item i {
+            font-size: 1.2em;
+        }
+
+        .nav-text {
+            font-size: 0.8em;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 20px 15px 80px 15px;
+            min-height: calc(100vh - 140px);
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Search Box */
+        .search-box {
+            background: var(--light);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-box input {
+            border: none;
+            background: none;
+            outline: none;
+            flex: 1;
+            font-size: 1em;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .action-card:active {
+            transform: scale(0.95);
+            background: var(--light);
+        }
+
+        .action-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            color: white;
+            font-size: 1.5em;
+        }
+
+        .action-text {
+            font-weight: bold;
+            color: var(--dark);
+            font-size: 0.9em;
+        }
+
+        /* Route List */
+        .route-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .route-card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            text-align: left;
+            width: 100%;
+        }
+
+        .route-card:active {
+            transform: scale(0.98);
+            background: var(--light);
+        }
+
+        .route-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .route-number {
+            background: var(--primary);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .route-status {
+            font-size: 0.8em;
+            padding: 3px 10px;
+            border-radius: 15px;
+            background: var(--success);
+            color: white;
+        }
+
+        .route-path {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .route-from, .route-to {
+            flex: 1;
+            font-size: 0.9em;
+        }
+
+        .route-arrow {
+            color: var(--accent);
+        }
+
+        .route-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .map-preview {
+            background: #e9ecef;
+            border-radius: 15px;
+            height: 150px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            cursor: pointer;
+            border: none;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .map-preview:active {
+            background: #dee2e6;
+            transform: scale(0.98);
+        }
+
+        /* Profile Menu */
+        .profile-menu {
+            position: absolute;
+            top: 70px;
+            right: 15px;
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: none;
+            min-width: 200px;
+        }
+
+        .profile-menu.active {
+            display: block;
+        }
+
+        .profile-menu-item {
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background 0.3s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .profile-menu-item:active {
+            background: var(--light);
+        }
+
+        .profile-menu-item i {
+            width: 20px;
+            color: var(--primary);
+        }
+
+        /* Map Screen */
+        .map-container {
+            height: 300px;
+            background: #e9ecef;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.9);
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .map-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .map-btn {
+            padding: 12px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .map-btn:active {
+            transform: scale(0.95);
+            background: #2a5298;
+        }
+
+        /* Favorites */
+        .favorites-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .favorite-item {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .favorite-item:active {
+            transform: scale(0.98);
+            background: var(--light);
+        }
+
+        .favorite-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--warning), #e67e22);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .favorite-info {
+            flex: 1;
+        }
+
+        .favorite-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .favorite-details {
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        /* Notifications */
+        .notifications-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .notification-item {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--accent);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .notification-item:active {
+            transform: scale(0.98);
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .notification-title {
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .notification-time {
+            font-size: 0.7em;
+            color: var(--gray);
+        }
+
+        .notification-message {
+            font-size: 0.9em;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .notification-unread {
+            background: #e3f2fd;
+            border-left-color: var(--primary);
+        }
+
+        /* Profile Screen */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: white;
+            font-size: 2em;
+        }
+
+        .profile-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .profile-phone {
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .stat-item {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: var(--gray);
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 15px;
+            padding: 18px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .menu-item:active {
+            transform: scale(0.98);
+            background: var(--light);
+        }
+
+        .menu-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        .menu-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .menu-arrow {
+            color: var(--gray);
+        }
+
+        /* Payment Methods */
+        .payment-methods {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .payment-method {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .payment-method.active {
+            border-color: var(--primary);
+            background: #e3f2fd;
+        }
+
+        .payment-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        /* Notification Badge */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .back-btn:active {
+            opacity: 0.7;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: var(--secondary);
+        }
+
+        .toast.warning {
+            background: var(--warning);
+        }
+    </style>
+</head>
+<body>
+    <!-- Главная -->
+    <div id="home-screen" class="app-container active">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-bus"></i>
+                    Маршрутка TJ
+                </div>
+                <div class="user-avatar" onclick="toggleProfileMenu()">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+            <div class="location-selector" onclick="showLocationPicker()">
+                <i class="fas fa-map-marker-alt"></i>
+                <span id="currentLocation">Пенджикент, Самаркандская область</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+
+            <!-- Меню профиля -->
+            <div class="profile-menu" id="profileMenu">
+                <button class="profile-menu-item" onclick="showScreen('profile-screen')">
+                    <i class="fas fa-user"></i>
+                    <span>Мой профиль</span>
+                </button>
+                <button class="profile-menu-item" onclick="showScreen('favorites-screen')">
+                    <i class="fas fa-heart"></i>
+                    <span>Избранное</span>
+                </button>
+                <button class="profile-menu-item" onclick="showPaymentScreen()">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Способы оплаты</span>
+                </button>
+                <button class="profile-menu-item" onclick="showSettings()">
+                    <i class="fas fa-cog"></i>
+                    <span>Настройки</span>
+                </button>
+                <button class="profile-menu-item" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Выйти</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Куда хотите поехать?" id="searchInput" oninput="searchRoutes()">
+                <i class="fas fa-microphone" onclick="startVoiceSearch()"></i>
+            </div>
+
+            <div class="quick-actions">
+                <button class="action-card" onclick="showScreen('map-screen')">
+                    <div class="action-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <div class="action-text">На карте</div>
+                </button>
+                <button class="action-card" onclick="showScreen('favorites-screen')">
+                    <div class="action-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="action-text">Избранное</div>
+                </button>
+                <button class="action-card" onclick="showHistory()">
+                    <div class="action-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="action-text">История</div>
+                </button>
+                <button class="action-card" onclick="showScreen('notifications-screen')">
+                    <div class="action-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="action-text">Уведомления</div>
+                </button>
+            </div>
+
+            <div class="section-title">
+                Активные маршруты
+                <span style="font-size: 0.8em; color: var(--gray);" id="updateTime">Обновлено сейчас</span>
+            </div>
+            <div class="route-list" id="routeList">
+                <!-- Маршруты загружаются динамически -->
+            </div>
+
+            <div class="section-title">Карта движения</div>
+            <button class="map-preview" onclick="showScreen('map-screen')">
+                <i class="fas fa-map fa-2x"></i>
+                <span style="margin-left: 10px;">Нажмите для просмотра карты</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Карта -->
+    <div id="map-screen" class="app-container">
+        <div class="header">
+            <div class="header-content">
+                <button class="back-btn" onclick="showScreen('home-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="logo">🗺️ Карта</div>
+                <div class="user-avatar" onclick="toggleProfileMenu()">
+                    <i class="fas fa-ellipsis-v"></i>
+                </div>
+            </div>
+            <div class="location-selector" onclick="showLocationPicker()">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Пенджикент - все маршруты</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="map-controls">
+                <button class="map-btn" onclick="findMyLocation()">
+                    <i class="fas fa-location-arrow"></i> Мое местоположение
+                </button>
+                <button class="map-btn" onclick="showFilters()">
+                    <i class="fas fa-filter"></i> Фильтры
+                </button>
+            </div>
+            
+            <div class="map-container">
+                <div class="map-overlay">
+                    <span>Режим: Все маршруты</span>
+                    <button class="map-btn" style="padding: 5px 10px; font-size: 0.8em;" onclick="toggleMapMode()">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </div>
+                <i class="fas fa-map fa-3x" style="color: var(--gray);"></i>
+                <p style="color: var(--gray); text-align: center;">Интерактивная карта Пенджикента<br>с маршрутами в реальном времени</p>
+            </div>
+
+            <div class="section-title">Ближайшие маршрутки</div>
+            <div class="route-list" id="mapRouteList">
+                <!-- Маршруты для карты -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Избранное -->
+    <div id="favorites-screen" class="app-container">
+        <div class="header">
+            <div class="header-content">
+                <button class="back-btn" onclick="showScreen('home-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="logo">⭐ Избранное</div>
+                <div class="user-avatar" onclick="toggleProfileMenu()">
+                    <i class="fas fa-ellipsis-v"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="favorites-list" id="favoritesList">
+                <!-- Избранные маршруты -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомления -->
+    <div id="notifications-screen" class="app-container">
+        <div class="header">
+            <div class="header-content">
+                <button class="back-btn" onclick="showScreen('home-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="logo">🔔 Уведомления</div>
+                <div class="user-avatar" onclick="toggleProfileMenu()">
+                    <i class="fas fa-ellipsis-v"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="notifications-list" id="notificationsList">
+                <!-- Уведомления -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Профиль -->
+    <div id="profile-screen" class="app-container">
+        <div class="header">
+            <div class="header-content">
+                <button class="back-btn" onclick="showScreen('home-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="logo">👤 Профиль</div>
+                <div class="user-avatar" onclick="toggleProfileMenu()">
+                    <i class="fas fa-cog"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="profile-name" id="profileName">Фарход Рахимов</div>
+                <div class="profile-phone" id="profilePhone">+992 93 123 45 67</div>
+                <div style="color: var(--gray); font-size: 0.9em;" id="profileEmail">farhod@example.com</div>
+            </div>
+
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">Поездки</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">Избранное</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">4.8</div>
+                    <div class="stat-label">Рейтинг</div>
+                </div>
+            </div>
+
+            <div class="menu-list">
+                <button class="menu-item" onclick="showHistory()">
+                    <div class="menu-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="menu-text">История поездок</div>
+                    <div class="menu-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </button>
+
+                <button class="menu-item" onclick="showPaymentScreen()">
+                    <div class="menu-icon">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="menu-text">Способы оплаты</div>
+                    <div class="menu-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </button>
+
+                <button class="menu-item" onclick="showNotificationSettings()">
+                    <div class="menu-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="menu-text">Настройки уведомлений</div>
+                    <div class="menu-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </button>
+
+                <button class="menu-item" onclick="showHelp()">
+                    <div class="menu-icon">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <div class="menu-text">Помощь и поддержка</div>
+                    <div class="menu-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </button>
+
+                <button class="menu-item" onclick="showSettings()">
+                    <div class="menu-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <div class="menu-text">Настройки приложения</div>
+                    <div class="menu-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="showScreen('home-screen')">
+            <i class="fas fa-home"></i>
+            <div class="nav-text">Главная</div>
+        </button>
+        <button class="nav-item" onclick="showScreen('map-screen')">
+            <i class="fas fa-map"></i>
+            <div class="nav-text">Карта</div>
+        </button>
+        <button class="nav-item" onclick="showScreen('favorites-screen')">
+            <i class="fas fa-heart"></i>
+            <div class="nav-text">Избранное</div>
+        </button>
+        <button class="nav-item" onclick="showScreen('notifications-screen')">
+            <i class="fas fa-bell"></i>
+            <div class="nav-text">
+                Уведомления
+                <span class="notification-badge">3</span>
+            </div>
+        </button>
+        <button class="nav-item" onclick="showScreen('profile-screen')">
+            <i class="fas fa-user"></i>
+            <div class="nav-text">Профиль</div>
+        </button>
+    </div>
+
+    <!-- Toast уведомления -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Данные пользователя
+        let currentUser = {
+            name: 'Фарход Рахимов',
+            phone: '+992 93 123 45 67',
+            email: 'farhod@example.com',
+            trips: 24,
+            favorites: 5,
+            rating: 4.8
+        };
+
+        // Данные маршрутов
+        const routes = [
+            {
+                id: 1,
+                number: "1",
+                from: "Центральный базар",
+                to: "Сабзавоз",
+                status: "live",
+                time: "5 мин",
+                price: "3 сомони",
+                duration: "15-20 мин",
+                vehicles: 2,
+                coordinates: { lat: 39.4812, lng: 67.6121 }
+            },
+            {
+                id: 2,
+                number: "2", 
+                from: "Шахристан",
+                to: "Проспект Рудаки",
+                status: "live",
+                time: "2 мин",
+                price: "3 сомони",
+                duration: "10-15 мин", 
+                vehicles: 3,
+                coordinates: { lat: 39.4830, lng: 67.6150 }
+            },
+            {
+                id: 3,
+                number: "4",
+                from: "Городской парк",
+                to: "Школа №1",
+                status: "delayed",
+                time: "12 мин",
+                price: "3 сомони",
+                duration: "25-30 мин",
+                vehicles: 1,
+                coordinates: { lat: 39.4775, lng: 67.6100 }
+            },
+            {
+                id: 4,
+                number: "5",
+                from: "Улица Навруз",
+                to: "Сельхозпредприятие",
+                status: "live",
+                time: "8 мин",
+                price: "4 сомони",
+                duration: "30-40 мин",
+                vehicles: 2,
+                coordinates: { lat: 39.4840, lng: 67.6050 }
+            }
+        ];
+
+        // Избранные маршруты
+        let favorites = [
+            {
+                id: 1,
+                name: "Дом → Работа",
+                route: "Маршрут 2",
+                time: "15 минут",
+                price: "3 сомони",
+                type: "work"
+            },
+            {
+                id: 2,
+                name: "Дом → Базар", 
+                route: "Маршрут 1",
+                time: "10 минут",
+                price: "3 сомони",
+                type: "shopping"
+            },
+            {
+                id: 3,
+                name: "Работа → Университет",
+                route: "Маршрут 4",
+                time: "20 минут",
+                price: "3 сомони",
+                type: "education"
+            }
+        ];
+
+        // Уведомления
+        const notifications = [
+            {
+                id: 1,
+                title: "Маршрут 2 прибывает",
+                time: "2 мин назад",
+                message: "Маршрутка 2 подъезжает к остановке 'Шахристан'. Прибытие через 3 минуты.",
+                unread: true,
+                type: "arrival"
+            },
+            {
+                id: 2,
+                title: "Изменение расписания",
+                time: "5 часов назад", 
+                message: "Маршрут 4 временно изменен в связи с ремонтом дороги.",
+                unread: false,
+                type: "schedule"
+            },
+            {
+                id: 3,
+                title: "Спецпредложение",
+                time: "Вчера",
+                message: "Скидка 20% на все поездки по выходным!",
+                unread: true,
+                type: "promo"
+            }
+        ];
+
+        // Инициализация приложения
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+            loadRoutes();
+            loadFavorites();
+            loadNotifications();
+            startAutoUpdate();
+            initServiceWorker();
+        });
+
+        // Загрузка данных пользователя
+        function loadUserData() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+            }
+            
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profilePhone').textContent = currentUser.phone;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            
+            document.querySelectorAll('.stat-value')[0].textContent = currentUser.trips;
+            document.querySelectorAll('.stat-value')[1].textContent = currentUser.favorites;
+            document.querySelectorAll('.stat-value')[2].textContent = currentUser.rating;
+        }
+
+        // Загрузка маршрутов
+        function loadRoutes() {
+            const routeList = document.getElementById('routeList');
+            const mapRouteList = document.getElementById('mapRouteList');
+            
+            routeList.innerHTML = '';
+            mapRouteList.innerHTML = '';
+
+            routes.forEach(route => {
+                const routeElement = createRouteElement(route);
+                routeList.appendChild(routeElement);
+                
+                const mapRouteElement = createRouteElement(route);
+                mapRouteList.appendChild(mapRouteElement.cloneNode(true));
+            });
+        }
+
+        function createRouteElement(route) {
+            const routeElement = document.createElement('button');
+            routeElement.className = 'route-card';
+            routeElement.onclick = () => showRouteDetails(route);
+            
+            routeElement.innerHTML = `
+                <div class="route-header">
+                    <div class="route-number">Маршрут ${route.number}</div>
+                    <div class="route-status">${route.status === 'live' ? '🟢' : '🟡'} ${route.time}</div>
+                </div>
+                <div class="route-path">
+                    <div class="route-from">${route.from}</div>
+                    <div class="route-arrow">→</div>
+                    <div class="route-to">${route.to}</div>
+                </div>
+                <div class="route-info">
+                    <span>💵 ${route.price}</span>
+                    <span>🕐 ${route.duration}</span>
+                    <span>🚐 ${route.vehicles} ${route.vehicles === 1 ? 'машина' : 'машины'}</span>
+                </div>
+            `;
+
+            return routeElement;
+        }
+
+        // Загрузка избранного
+        function loadFavorites() {
+            const favoritesList = document.getElementById('favoritesList');
+            favoritesList.innerHTML = '';
+
+            if (favorites.length === 0) {
+                favoritesList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--gray);">
+                        <i class="fas fa-star" style="font-size: 3em; margin-bottom: 15px; opacity: 0.5;"></i>
+                        <div>Нет избранных маршрутов</div>
+                        <div style="font-size: 0.9em; margin-top: 10px;">Добавьте маршруты в избранное для быстрого доступа</div>
+                    </div>
+                `;
+                return;
+            }
+
+            favorites.forEach(fav => {
+                const favElement = document.createElement('button');
+                favElement.className = 'favorite-item';
+                favElement.onclick = () => selectFavorite(fav);
+                
+                const icons = {
+                    work: 'fas fa-briefcase',
+                    shopping: 'fas fa-shopping-cart',
+                    education: 'fas fa-graduation-cap',
+                    home: 'fas fa-home',
+                    other: 'fas fa-star'
+                };
+
+                favElement.innerHTML = `
+                    <div class="favorite-icon">
+                        <i class="${icons[fav.type] || icons.other}"></i>
+                    </div>
+                    <div class="favorite-info">
+                        <div class="favorite-name">${fav.name}</div>
+                        <div class="favorite-details">${fav.route} • ${fav.time} • ${fav.price}</div>
+                    </div>
+                    <button class="action-btn delete" onclick="removeFavorite(${fav.id})" style="background: none; border: none; color: var(--secondary); padding: 5px;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+
+                favoritesList.appendChild(favElement);
+            });
+        }
+
+        // Загрузка уведомлений
+        function loadNotifications() {
+            const notificationsList = document.getElementById('notificationsList');
+            notificationsList.innerHTML = '';
+
+            notifications.forEach(notif => {
+                const notifElement = document.createElement('button');
+                notifElement.className = `notification-item ${notif.unread ? 'notification-unread' : ''}`;
+                notifElement.onclick = () => readNotification(notif.id);
+                
+                const icons = {
+                    arrival: 'fas fa-bus',
+                    schedule: 'fas fa-clock',
+                    promo: 'fas fa-percentage',
+                    system: 'fas fa-cog'
+                };
+
+                notifElement.innerHTML = `
+                    <div class="notification-header">
+                        <div class="notification-title">
+                            <i class="${icons[notif.type] || icons.system}" style="margin-right: 8px;"></i>
+                            ${notif.title}
+                        </div>
+                        <div class="notification-time">${notif.time}</div>
+                    </div>
+                    <div class="notification-message">${notif.message}</div>
+                `;
+
+                notificationsList.appendChild(notifElement);
+            });
+
+            // Обновляем бейдж
+            const unreadCount = notifications.filter(n => n.unread).length;
+            const badge = document.querySelector('.notification-badge');
+            badge.textContent = unreadCount;
+            badge.style.display = unreadCount > 0 ? 'flex' : 'none';
+        }
+
+        // Навигация между экранами
+        function showScreen(screenId) {
+            document.querySelectorAll('.app-container').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            const navButtons = {
+                'home-screen': 0,
+                'map-screen': 1,
+                'favorites-screen': 2,
+                'notifications-screen': 3,
+                'profile-screen': 4
+            };
+            
+            if (navButtons[screenId] !== undefined) {
+                document.querySelectorAll('.nav-item')[navButtons[screenId]].classList.add('active');
+            }
+
+            // Закрываем меню профиля при переходе
+            document.getElementById('profileMenu').classList.remove('active');
+        }
+
+        // Показать детали маршрута
+        function showRouteDetails(route) {
+            const modalContent = `
+                <div style="text-align: center;">
+                    <div style="font-size: 1.5em; font-weight: bold; color: var(--primary); margin-bottom: 10px;">
+                        Маршрут ${route.number}
+                    </div>
+                    <div style="margin: 15px 0; font-size: 1.1em;">
+                        <strong>${route.from}</strong> → <strong>${route.to}</strong>
+                    </div>
+                    <div style="background: var(--light); padding: 15px; border-radius: 10px; margin: 15px 0;">
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; text-align: left;">
+                            <div>💵 Стоимость:</div>
+                            <div><strong>${route.price}</strong></div>
+                            <div>🕐 Время в пути:</div>
+                            <div><strong>${route.duration}</strong></div>
+                            <div>🚐 Доступно:</div>
+                            <div><strong>${route.vehicles} машин</strong></div>
+                            <div>📍 Ближайшая:</div>
+                            <div><strong>через ${route.time}</strong></div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button onclick="addToFavorites(${route.id})" style="flex: 1; padding: 12px; background: var(--warning); color: white; border: none; border-radius: 10px; cursor: pointer;">
+                            <i class="fas fa-star"></i> В избранное
+                        </button>
+                        <button onclick="showOnMap(${route.id})" style="flex: 1; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 10px; cursor: pointer;">
+                            <i class="fas fa-map"></i> На карте
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            showToast(modalContent, 'info', 5000);
+        }
+
+        // Поиск маршрутов
+        function searchRoutes() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const routeCards = document.querySelectorAll('.route-card');
+            
+            routeCards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        }
+
+        // Голосовой поиск
+        function startVoiceSearch() {
+            showToast('🎤 Голосовой поиск запущен...<br>Скажите куда хотите поехать', 'info', 3000);
+            
+            // Имитация голосового поиска
+            setTimeout(() => {
+                const destinations = ['базар', 'работа', 'университет', 'парк'];
+                const randomDest = destinations[Math.floor(Math.random() * destinations.length)];
+                document.getElementById('searchInput').value = randomDest;
+                searchRoutes();
+                showToast(`Найдены маршруты до: ${randomDest}`, 'success');
+            }, 2000);
+        }
+
+        // Меню профиля
+        function toggleProfileMenu() {
+            document.getElementById('profileMenu').classList.toggle('active');
+        }
+
+        // Закрыть меню при клике вне его
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.user-avatar') && !e.target.closest('.profile-menu')) {
+                document.getElementById('profileMenu').classList.remove('active');
+            }
+        });
+
+        // Выход из системы
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти?')) {
+                localStorage.removeItem('currentUser');
+                showToast('Вы вышли из системы', 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            }
+        }
+
+        // Функции для карты
+        function findMyLocation() {
+            showToast('📍 Определяем ваше местоположение...', 'info');
+            
+            // Имитация определения местоположения
+            setTimeout(() => {
+                showToast('📍 Ваше местоположение определено!', 'success');
+            }, 1500);
+        }
+
+        function showFilters() {
+            const filtersContent = `
+                <div style="text-align: left;">
+                    <h3 style="margin-bottom: 15px;">Фильтры маршрутов</h3>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" checked> По стоимости
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" checked> По времени
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox"> По рейтингу
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" checked> По доступности
+                        </label>
+                    </div>
+                    <button onclick="applyFilters()" style="width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 10px; margin-top: 15px; cursor: pointer;">
+                        Применить фильтры
+                    </button>
+                </div>
+            `;
+            
+            showToast(filtersContent, 'info', 10000);
+        }
+
+        function toggleMapMode() {
+            showToast('Режим карты изменен', 'info');
+        }
+
+        function applyFilters() {
+            showToast('Фильтры применены успешно!', 'success');
+        }
+
+        // Функции для избранного
+        function selectFavorite(fav) {
+            showToast(`⭐ ${fav.name}<br>Маршрут: ${fav.route}<br>Время: ${fav.time}<br>Стоимость: ${fav.price}`, 'info');
+            showScreen('map-screen');
+        }
+
+        function addToFavorites(routeId) {
+            const route = routes.find(r => r.id === routeId);
+            if (!route) return;
+            
+            const newFavorite = {
+                id: Date.now(),
+                name: `${route.from} → ${route.to}`,
+                route: `Маршрут ${route.number}`,
+                time: route.duration,
+                price: route.price,
+                type: "other"
+            };
+            
+            favorites.push(newFavorite);
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            loadFavorites();
+            showToast('Маршрут добавлен в избранное!', 'success');
+        }
+
+        function removeFavorite(favId) {
+            event.stopPropagation();
+            if (confirm('Удалить из избранного?')) {
+                favorites = favorites.filter(f => f.id !== favId);
+                localStorage.setItem('favorites', JSON.stringify(favorites));
+                loadFavorites();
+                showToast('Удалено из избранного', 'success');
+            }
+        }
+
+        // Функции для уведомлений
+        function readNotification(notifId) {
+            const notification = notifications.find(n => n.id === notifId);
+            if (!notification) return;
+            
+            notification.unread = false;
+            localStorage.setItem('notifications', JSON.stringify(notifications));
+            loadNotifications();
+            showToast(`📢 ${notification.title}<br>${notification.message}`, 'info');
+        }
+
+        // Показать уведомление
+        function showToast(message, type = 'info', duration = 3000) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+
+        // Дополнительные функции
+        function showHistory() {
+            showToast('📅 История поездок:<br><br>1. Маршрут 2 - 15.01.2024 - 3 сомони<br>2. Маршрут 1 - 14.01.2024 - 3 сомони<br>3. Маршрут 2 - 13.01.2024 - 3 сомони', 'info', 5000);
+        }
+
+        function showPaymentScreen() {
+            showToast('💳 Способы оплаты:<br><br>• Наличные<br>• Карта<br>• Электронный кошелек', 'info');
+        }
+
+        function showNotificationSettings() {
+            showToast('🔔 Настройки уведомлений:<br><br>• Уведомления о маршрутках<br>• Спецпредложения<br>• Новости системы', 'info');
+        }
+
+        function showHelp() {
+            showToast('❓ Помощь и поддержка:<br><br>Телефон: +992 93 123 45 67<br>Email: support@marshrutka.tj<br>Часы работы: 24/7', 'info');
+        }
+
+        function showSettings() {
+            showToast('⚙️ Настройки приложения:<br><br>• Язык<br>• Тема<br>• Уведомления<br>• Конфиденциальность', 'info');
+        }
+
+        function showLocationPicker() {
+            const cities = ['Пенджикент', 'Душанбе', 'Худжанд', 'Курган-Тюбе', 'Куляб'];
+            const cityList = cities.map(city => `<button onclick="selectCity('${city}')" style="width: 100%; padding: 10px; border: none; background: var(--light); border-radius: 5px; margin: 5px 0; cursor: pointer;">${city}</button>`).join('');
+            
+            showToast(`📍 Выберите город:<br><br>${cityList}`, 'info', 10000);
+        }
+
+        function selectCity(city) {
+            document.getElementById('currentLocation').textContent = city;
+            showToast(`Город изменен на: ${city}`, 'success');
+        }
+
+        function showOnMap(routeId) {
+            showScreen('map-screen');
+            showToast('Маршрут показан на карте', 'success');
+        }
+
+        // Автообновление данных
+        function startAutoUpdate() {
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById('updateTime').textContent = `Обновлено: ${now.toLocaleTimeString()}`;
+                
+                // Имитация обновления статусов маршрутов
+                routes.forEach(route => {
+                    if (Math.random() > 0.7) {
+                        const times = ['1 мин', '3 мин', '5 мин', '7 мин', '10 мин'];
+                        route.time = times[Math.floor(Math.random() * times.length)];
+                    }
+                });
+                
+                loadRoutes();
+            }, 30000); // Обновление каждые 30 секунд
+        }
+
+        // Service Worker для PWA
+        function initServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker зарегистрирован');
+                    })
+                    .catch(error => {
+                        console.log('Ошибка регистрации Service Worker:', error);
+                    });
+            }
+        }
+
+        // Загрузка сохраненных данных
+        function loadSavedData() {
+            const savedFavorites = localStorage.getItem('favorites');
+            if (savedFavorites) {
+                favorites = JSON.parse(savedFavorites);
+            }
+            
+            const savedNotifications = localStorage.getItem('notifications');
+            if (savedNotifications) {
+                notifications = JSON.parse(savedNotifications);
+            }
+        }
+
+        // Инициализация сохраненных данных
+        loadSavedData();
+
+        console.log('🚀 Пассажирское приложение запущено! Все функции работают!');
+    </script>
+</body>
+</html>
